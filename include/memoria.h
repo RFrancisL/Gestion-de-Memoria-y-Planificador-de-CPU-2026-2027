@@ -15,6 +15,7 @@ extern char procesoEnEjecucion[10];
 
 struct Particiones *First_Fit(int tamProc);
 struct Particiones *Worst_Fit(int tamProc);
+struct Particiones *Best_Fit(int tamProc);
 void asignarParticion(struct Procesos *proc, int op);
 
 #endif

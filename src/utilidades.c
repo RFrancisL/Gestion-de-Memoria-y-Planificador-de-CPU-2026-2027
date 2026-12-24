@@ -28,11 +28,8 @@ void mostrarProcesosNuevos(){
 
 void mostrarProcesosListos(){
     struct Procesos *p = primListos;
-    printf("MEMORIA DISPONIBLE: %iK\n", MEMORIA);
-    printf("t = %i\n",t);
-    printf("CPU: %s\n",procesoEnEjecucion);
-    printf("TIEMPO RESTANTE: %i\n", t_restante);
-    printf("COLA DE LISTOS:\n");
+    
+    printf("\nCOLA DE LISTOS:\n");
     printf("------------------------------------------------\n");
     printf("%-10s %-10s %-10s %-10s %-10s\n", "NOMBRE", "TAM", "PRIORIDAD", "TA", "TI");
     printf("------------------------------------------------\n");
@@ -47,11 +44,15 @@ void mostrarProcesosListos(){
         );
         p = p->sig;
     };
+    printf("MEMORIA DISPONIBLE: %iK\n", MEMORIA);
+    printf("t = %i\n",t);
+    printf("CPU: %s\n",procesoEnEjecucion);
+    printf("TIEMPO RESTANTE: %i\n", t_restante);
 };
 
 void mostrarProcesosListYsusp(){
     struct Procesos *p = primListYsusp;
-    printf("COLA DE LISTOS Y SUSPENDIDOS:\n");
+    printf("\nCOLA DE LISTOS Y SUSPENDIDOS:\n");
     printf("------------------------------------------------\n");
     printf("%-10s %-10s %-10s %-10s %-10s\n", "NOMBRE", "TAM", "PRIORIDAD", "TA", "TI");
     printf("------------------------------------------------\n");
@@ -70,7 +71,7 @@ void mostrarProcesosListYsusp(){
 
 void mostrarProcesosTerminados(){
     struct Procesos *p = primTerminados;
-    printf("COLA DE TERMINADOS:\n");
+    printf("\nCOLA DE TERMINADOS:\n");
     printf("------------------------------------------------\n");
     printf("%-10s %-10s %-10s %-10s %-10s\n", "NOMBRE", "TAM", "PRIORIDAD", "TA", "TI");
     printf("------------------------------------------------\n");

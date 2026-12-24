@@ -37,22 +37,20 @@ struct Particiones *First_Fit(int tamProc){ //devuelve NULL o una particion
     };    
 }
 
-struct Particiones *Worst_Fit(int tamProc){ //devielve NULL o una particion
+struct Particiones *Worst_Fit(int tamProc){ //devuelve NULL o una particion
     struct Particiones *p = primPar->sig;
     struct Particiones *worstFit = NULL;
 
-    int tamPar, diferencia;
+    int diferencia;
     int worstPlace = 0;
 
     while (p != NULL)
     {
         if (strcmp(p->estado, "LIBRE") == 0 && p->tam >= tamProc)
         {
-            tamPar = p->tam;
+            diferencia = p->tam - tamProc;
         };
-
-        diferencia = tamProc - tamPar;
-        
+     
         if (diferencia > worstPlace)
         {
             worstPlace = diferencia;
@@ -73,39 +71,76 @@ struct Particiones *Worst_Fit(int tamProc){ //devielve NULL o una particion
     };    
 }
 
-void asignarParticion(struct Procesos *proc, int op){
-    int tamParticion;
-    struct Particiones *nuevoProc;
-    nuevoProc = malloc(sizeof(struct Particiones));
-    nuevoProc->id = pos_particion;
-    nuevoProc->tam = proc->tam;
-    sprintf(nuevoProc->proceso, proc->nombre);
-    sprintf(nuevoProc->estado, "OCUPADO");
+struct Particiones *Best_Fit(int tamProc){ //devuelve NULL o una particion
+    struct Particiones *p = primPar->sig;
+    struct Particiones *bestFit = NULL;
+    int diferencia;
+    int bestPlace = 550;
 
-    MEMORIA = MEMORIA - nuevoProc->tam;
-    if (op == 1)
-    {      
-        nuevoProc = First_Fit(nuevoProc->tam);
-    }
-    else 
+    while (p != NULL)
     {
-        nuevoProc = Worst_Fit(nuevoProc->tam);
+        if (strcmp(p->estado, "LIBRE") == 0 && p->tam >= tamProc)
+        {   
+            diferencia = p->tam - tamProc;
+        };
+        if (diferencia < bestPlace)
+        {
+            bestPlace = diferencia;
+            bestFit = p;
+        }
+        p = p->sig;
     };
 
-    if (nuevoProc != NULL)
+    if (bestFit == NULL)
     {
-        pos_particion++;
-        tamParticion = proc->tam - nuevoProc->tam;
-        if (tamParticion > 0)
+        printf("SE PRODUJO FRAGMENTACION EXTERNA");
+        return NULL;
+    }
+    else
+    {
+        return bestFit;
+    };   
+    
+}
+
+void asignarParticion(struct Procesos *proc, int op){
+    struct Particiones *p;
+    MEMORIA = MEMORIA - proc->tam;
+    int diferencia;
+    //EN QUE PARTICION LO UBICO?
+    if (op == 1)
+    {     
+        //EN LA PRIMERA CON SUFICIENTE ESPACIO
+        p = First_Fit(proc->tam);          
+    }
+    else if (op == 2)
+    {
+        //EN DONDE LA DIFERENCIA DE TAMAÑO ENTRE EL PROCESO Y LA PARTICION SEA MAS GRANDE
+        p =  Worst_Fit(proc->tam);
+    }
+    else
+    {
+        p = Best_Fit(proc->tam);
+    };
+    
+    if (p != NULL)
+    {
+        sprintf(p->estado, "OCUPADO");
+        p->id = proc->id;
+        sprintf(p->proceso, proc->nombre);
+        diferencia = p->tam - proc->tam; //PARA CREAR OTRA PARTICION CON EL TAMAÑO SOBRANTE DE LA PARTICION CREADA
+        p->tam = proc->tam;
+        
+        if (diferencia > 0)
         {
-            struct Particiones *nuevaPart; //nueva particion debajo del proceso
+            struct Particiones *nuevaPart; //nueva particion debajo de la particion ya creada
             nuevaPart = malloc(sizeof(struct Particiones));
-            nuevaPart->id = pos_particion;
-            nuevaPart->tam = tamParticion;
+            nuevaPart->id = pos_particion + 1;
+            nuevaPart->tam = diferencia;
             sprintf(nuevaPart->proceso, "-");
             sprintf(nuevaPart->estado, "LIBRE");
-            
-            if (nuevoProc == ultPar) //despues del ultimo
+
+            if (p->sig == NULL) //despues del ultimo
             {
                 nuevaPart->sig = NULL;
                 ultPar->sig = nuevaPart;
@@ -113,16 +148,14 @@ void asignarParticion(struct Procesos *proc, int op){
             }
             else //en el medio
             {
-                nuevaPart->sig = nuevoProc->sig;
-                nuevoProc->sig = nuevaPart;
+                nuevaPart->sig = p->sig;
+                p->sig = nuevaPart;
             };
         };
-        
-    }
-    else 
-    {
-        agregarACola(proc, &primListYsusp, &ultListYsusp);
     };
-    
+    // else
+    // {
+    //     agregarACola(proc, &primListYsusp, &ultListYsusp);
+    // };
     
 };

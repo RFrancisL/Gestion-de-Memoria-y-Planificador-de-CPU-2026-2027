@@ -30,7 +30,7 @@ int main(){
     sprintf(nuevaPart->proceso, "-");
     sprintf(nuevaPart->estado, "LIBRE");
     nuevaPart->sig = NULL;
-    ultPar->sig = nuevaPart;
+    primPar->sig = nuevaPart;
     ultPar = nuevaPart;
 
     sprintf(procesoEnEjecucion, "OCIOSA");
@@ -42,6 +42,7 @@ int main(){
     printf("Ingrese una opcion para la gestion de memoria:\n");
     printf("OPCION 1. Gestion de Memoria tipo First-Fit\n");
     printf("OPCION 2. Gestion de Memoria tipo Worst-Fit\n");
+    printf("OPCION 3. Gestion de Memoria tipo Best-Fit\n");
     scanf("%i",&op);
     fflush(stdin);
     mostrarProcesosNuevos();
@@ -69,8 +70,7 @@ int main(){
         p = primNuevos;
     };
     
-    //struct Procesos *p_listos;
-
+    //PENDIENTE: CORREGIR EN CASO DE QUE VARIOS O TODOS LOS PROCESOS LLEGUEN AL MISMO TIEMPO
     while (cantEnTerminados < 3)
     {
         while (t >= p->ta) //SE AGREGA A LAS COLAS DE LISTOS Y LISTOS/SUSPENDIDOS
@@ -94,31 +94,32 @@ int main(){
         
         if (t_restante == 0)
         {
-            agregarACola(primListos, &primTerminados, &ultTerminados);
+            MEMORIA = MEMORIA + primListos->tam;
+            agregarACola(primListos, &primTerminados, &ultTerminados); //agrego a la cola de terminados
             cantEnTerminados++;
-            
+            //PENDIENTE: RESTAURAR PARTICION CUANDO SE ELIMINA EL PROCESO DE LA COLA LISTOS Y DE LA COLA DE PARTICIONES
             //a priori FCFS
-            eliminarDeCola(&primListos, &primPar, procesoEnEjecucion);
+            eliminarDeCola(&primListos, &primPar, procesoEnEjecucion); //elimino de la cola de listos
             sprintf(procesoEnEjecucion, primListos->nombre);
             t_restante = primListos->ti;
             printf("SE PASA A EJECUTAR EL PROCESO, %s \n", procesoEnEjecucion);
         };
         mostrarParticiones();
+        getch();
         mostrarProcesosListos();
         
-        if (primTerminados != NULL)
-        {
-            mostrarProcesosTerminados();
-        };
-    
         if (primListYsusp != NULL)
         {
             mostrarProcesosListYsusp();
         };
+
+        if (primTerminados != NULL)
+        {
+            mostrarProcesosTerminados();
+        };
         
         t++;
         t_restante--;
-        getch();
     }
 
 }
