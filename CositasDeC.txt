@@ -1,0 +1,70 @@
+Los archivos .h (cabecera) contienen las declaraciones de las funciones, estructuras, constantes y tipos de datos que un módulo pone 
+a disposición de otros módulos, mientras que los archivos .c (código fuente) contienen sus implementaciones (la lógica e instrucciones 
+que ejecutan); esta separación permite que distintos archivos utilicen las funcionalidades de un módulo sin necesitar conocer cómo están 
+programadas internamente, favoreciendo la modularidad, la reutilización y el mantenimiento del código.
+
+El operador "?": se comporta como un if-else
+    Condicion ? Expresion1 : Expresion2
+
+La funcion fflush(stdin) limpia el buffer del teclado 
+
+DEFINICION DE PUNTEROS: 
+    tipo_dato nomVariable;
+    tipo_dato * variablePuntero = &nomVariable;
+    tipo_dato * variablePuntero = &nomVariable[poscisionArreglo] (en caso de arreglos);
+
+El contenido de la variable variablePuntero es la direccion de memoria de la variable nomVariables
+El operador "*" tambien sirve para acceder al contenido de la direccion de memoria a la que esta apuntado el puntero
+
+char * apCadena = "hola mundo" (apCadena guarda la direccion del primer caracter)
+
+DEFINICION DE STRUCT: (es el equivalente a definir un registro)
+    typedef struct nomEstructura {
+        tipo_dato1 nomVariable1;
+        tipo_dato2 nomVariable2;
+    } nomEstructura (puede haber mas nombres/alias/sinonimos)
+
+Para crear una variable seria:
+    nomEstructura nomVariable = {nomVariable1, nomVariable2}
+
+MEMORIA DINAMICA:
+    funcion malloc: reserva cuantos bytes voy a guardar en la memoria, lo pide como argumento y como retorno devuelve un puntero al tipo de dato void (puntero generico)
+    funcion free: funcion es una funcion que no retorna ningun valor, entre parentesis recibe un puntero a void y sirve para liberar la memoria
+    Ejemplo:
+        int * x = (int*)malloc(sizeof(int)); => devuelve 4 (porque int es de 4 bytes), entonces 4 bytes es lo que va a asignar en la memoria dinamicamente en la funcion malloc
+        *x = 10;
+        free(x);
+
+        Partes: 1. int * x: declaro un apuntador entero x
+                2. (int*)malloc(sizeof(int)): preguntar a chatGPT
+
+MANEJO DE ARCHIVOS:
+    Flujo de datos (FILE): es un canal mediante el cual podemos transportar info desde nuestro programa a un disco duro o del disco duro a nuestro programa. PROGRAMA -> CANAL(Flujo de datos) -> DISCO_DURO || DISCO_DURO -> CANAL(Flujo de datos) -> PROGRAMA 
+
+    ABRIR ARCHIVO:
+    FILE * flujo = fopen("nombreArchivo.extencion", "modo de apertura (r: read, w: write, b: binary)");
+    modo de apertura "w": si el archivo no existe, lo crea. Caso contrario lo sobreescribe
+    modo de apertura "a": si el archivo ya existe, agrega contenido al final del archivo
+
+    if(flujo == NULL){
+        perror("Error en la apertura del archivo");
+        return 1;
+    }
+                                            MODIFICAR ARCHIVO
+    char caracter;                      |   int numero;
+                                        |   char cadena[10];
+    LEER ARCHIVO:                       |
+    while (feof(flujo) == 0){           |   while (feof(flujo) == 0){
+        caracter = fgetc(flujo);        |     fscanf(flujo, "%d%s", &numero, &cadena);  
+        printf("%c", caracter);         |     numero *= 10;
+    }                                   |     printf("%d %s",numero,cadena);
+                                        |   }
+
+fputc (caracter, flujo de datos) -> escribe un caracter
+fputs (cadena, flujo de datos)-> escribe una cadena de texto
+fprintf(flujo de datos, "%tipo_dato", dato) -> equivalente a printf
+fwrite -> escribe un bloque de informacion (arreglo): recibe un puntero a void, es decir, recibe la direccion del primer elemento del arreglo 
+fread -> lee un bloque de informacion (arreglo)
+    CERRAR ARCHIVO 
+    fflush(flujo); -> limpia el flujo de datos?                     
+    fclose(flujo);                      
