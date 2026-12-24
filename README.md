@@ -1,0 +1,1 @@
+# Gestion-de-Memoria-y-Planificador-de-CPU-2026-2027
