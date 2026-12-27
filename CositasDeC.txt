@@ -1,3 +1,12 @@
+PLANIFICACION DE CPU
+- FCFS *
+- SJF *
+- SRTF 
+- ROUND-ROBIN/POR TURNOS
+- POR PRIORIDAD/POR COLAS
+- COLAS MULTINIVEL
+- COLAS MULTINIVEL RETROALIMENTADAS
+
 Los archivos .h (cabecera) contienen las declaraciones de las funciones, estructuras, constantes y tipos de datos que un módulo pone 
 a disposición de otros módulos, mientras que los archivos .c (código fuente) contienen sus implementaciones (la lógica e instrucciones 
 que ejecutan); esta separación permite que distintos archivos utilicen las funcionalidades de un módulo sin necesitar conocer cómo están 

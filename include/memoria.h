@@ -10,7 +10,6 @@ extern int pos_particion;
 extern int cantEnTerminados;
 extern int t;
 extern int t_restante;
-extern int op;
 extern char procesoEnEjecucion[10];
 
 struct Particiones *First_Fit(int tamProc);

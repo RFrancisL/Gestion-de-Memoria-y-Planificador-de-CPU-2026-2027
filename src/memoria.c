@@ -12,7 +12,6 @@ int pos_particion = 2;
 int cantEnTerminados = 0;
 int t = 0;
 int t_restante = 0;
-int op;
 char procesoEnEjecucion[10];
 // En vez de que First_Fit y Worst_Fit toquen la lista, que solo encuentren y devuelvan la partición elegida (o NULL si ninguna sirve (PARTICION EXTERNA)). 
 // Después asignarParticion la ocupa y, si sobra espacio, crea una libre con el resto.
@@ -20,7 +19,7 @@ struct Particiones *First_Fit(int tamProc){ //devuelve NULL o una particion
     struct Particiones *p = primPar->sig;
     struct Particiones *firstFit = NULL;
 
-    while (p != NULL && strcmp(p->estado, "LIBRE") != 0 && p->tam < tamProc)
+    while (p != NULL && !(strcmp(p->estado, "LIBRE") == 0 && p->tam >= tamProc))
     {
         p = p->sig;
     };
@@ -41,20 +40,15 @@ struct Particiones *Worst_Fit(int tamProc){ //devuelve NULL o una particion
     struct Particiones *p = primPar->sig;
     struct Particiones *worstFit = NULL;
 
-    int diferencia;
-    int worstPlace = 0;
-
     while (p != NULL)
     {
         if (strcmp(p->estado, "LIBRE") == 0 && p->tam >= tamProc)
         {
-            diferencia = p->tam - tamProc;
-        };
-     
-        if (diferencia > worstPlace)
-        {
-            worstPlace = diferencia;
-            worstFit = p;
+            if (worstFit == NULL || p->tam > worstFit->tam)
+            {
+                worstFit = p;
+            };
+            
         };
         
         p = p->sig;
@@ -74,20 +68,17 @@ struct Particiones *Worst_Fit(int tamProc){ //devuelve NULL o una particion
 struct Particiones *Best_Fit(int tamProc){ //devuelve NULL o una particion
     struct Particiones *p = primPar->sig;
     struct Particiones *bestFit = NULL;
-    int diferencia;
-    int bestPlace = 550;
 
     while (p != NULL)
     {
         if (strcmp(p->estado, "LIBRE") == 0 && p->tam >= tamProc)
         {   
-            diferencia = p->tam - tamProc;
+            if (bestFit == NULL || p->tam < bestFit->tam)
+            {
+                bestFit = p;
+            }
+            
         };
-        if (diferencia < bestPlace)
-        {
-            bestPlace = diferencia;
-            bestFit = p;
-        }
         p = p->sig;
     };
 
@@ -105,7 +96,6 @@ struct Particiones *Best_Fit(int tamProc){ //devuelve NULL o una particion
 
 void asignarParticion(struct Procesos *proc, int op){
     struct Particiones *p;
-    MEMORIA = MEMORIA - proc->tam;
     int diferencia;
     //EN QUE PARTICION LO UBICO?
     if (op == 1)
@@ -125,9 +115,8 @@ void asignarParticion(struct Procesos *proc, int op){
     
     if (p != NULL)
     {
-        sprintf(p->estado, "OCUPADO");
-        p->id = proc->id;
-        sprintf(p->proceso, proc->nombre);
+        strcpy(p->estado, "OCUPADO");
+        strcpy(p->proceso, proc->nombre);
         diferencia = p->tam - proc->tam; //PARA CREAR OTRA PARTICION CON EL TAMAÑO SOBRANTE DE LA PARTICION CREADA
         p->tam = proc->tam;
         
@@ -135,7 +124,7 @@ void asignarParticion(struct Procesos *proc, int op){
         {
             struct Particiones *nuevaPart; //nueva particion debajo de la particion ya creada
             nuevaPart = malloc(sizeof(struct Particiones));
-            nuevaPart->id = pos_particion + 1;
+            nuevaPart->id = pos_particion;
             nuevaPart->tam = diferencia;
             sprintf(nuevaPart->proceso, "-");
             sprintf(nuevaPart->estado, "LIBRE");
@@ -151,6 +140,7 @@ void asignarParticion(struct Procesos *proc, int op){
                 nuevaPart->sig = p->sig;
                 p->sig = nuevaPart;
             };
+            pos_particion++;
         };
     };
     // else

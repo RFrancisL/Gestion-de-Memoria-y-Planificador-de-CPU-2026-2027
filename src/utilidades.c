@@ -1,14 +1,33 @@
 #include <stdio.h>
+#include <conio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <time.h>
 #include "memoria.h"
 #include "procesos.h"
 #include "utilidades.h"
+#include "planificacion.h"
+int opM, opP;
+void menu(){
+    printf("-------------------------------------------------------------------\n");
+    printf("BIENVENIDO A GESTION DE MEMORIA Y PLANIFICADOR DE CPU 2026/2027\n");
+    printf("-------------------------------------------------------------------\n");
+    printf("Ingrese una opcion para la Gestion de Memoria:\n");
+    printf("OPCION 1. Gestion de Memoria tipo First-Fit\n");
+    printf("OPCION 2. Gestion de Memoria tipo Worst-Fit\n");
+    printf("OPCION 3. Gestion de Memoria tipo Best-Fit\n");
+    scanf("%i",&opM);
+    fflush(stdin);
+    printf("Ingrese una opcion para la Planificacion de CPU:\n");
+    printf("OPCION 1. Planificacion FCFS (First Come First Served)\n");
+    printf("OPCION 1. Planificacion SJF (Short Job First)\n");
+    scanf("%i",&opP);
+    fflush(stdin);
+}
 
 void mostrarProcesosNuevos(){
     struct Procesos *p = primNuevos;
     printf("TIEMPO t = %i\n", t);
-    printf("CPU: %s \n", procesoEnEjecucion);
     printf("COLA DE NUEVOS:\n");
     printf("------------------------------------------------\n");
     printf("%-10s %-10s %-10s %-10s %-10s\n", "NOMBRE", "TAM", "PRIORIDAD", "TA", "TI");
@@ -26,7 +45,7 @@ void mostrarProcesosNuevos(){
     };
 };
 
-void mostrarProcesosListos(){
+void mostrarProcesosListos(char *procesoEnEjecucion){
     struct Procesos *p = primListos;
     
     printf("\nCOLA DE LISTOS:\n");
@@ -146,4 +165,39 @@ void cargarNuevosDemo(){
         ultNuevos = nuevo;
         aux = aux->sig;
     };
+}
+
+void iniciarSimulacion(int op){
+    while (cantEnTerminados < 3)
+    {
+        agregarACola(t); //relleno las listas de listos y listos/susp
+        t_restante = primListos->ti;
+        strcpy(procesoEnEjecucion,asignarCPU(op));
+        while (t_restante > 0)
+        {           
+            mostrarProcesosListos(procesoEnEjecucion);
+            getch();
+            mostrarParticiones();
+                
+            if (primListYsusp != NULL)
+            {
+                mostrarProcesosListYsusp();
+            };
+        
+            if (primTerminados != NULL)
+            {
+                mostrarProcesosTerminados();
+            };
+            t = t + 1;
+            t_restante = t_restante - 1;
+            agregarACola(t);
+        };
+        //despues del while t_restante es igual 0
+        eliminarDeCola(&primListos, procesoEnEjecucion, 1);
+        cantEnTerminados = cantEnTerminados + 1;
+        printf("Cantidad de procesos terminados: %i \n", cantEnTerminados);
+    };
+    
+
+       
 }
