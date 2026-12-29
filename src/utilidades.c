@@ -20,14 +20,19 @@ void menu(){
     fflush(stdin);
     printf("Ingrese una opcion para la Planificacion de CPU:\n");
     printf("OPCION 1. Planificacion FCFS (First Come First Served)\n");
-    printf("OPCION 1. Planificacion SJF (Short Job First)\n");
+    printf("OPCION 2. Planificacion SJF (Short Job First)\n");
+    printf("OPCION 3. Planificacion SRTF (Short Remaining Time First)\n");
+    printf("OPCION 4. Planificacion POR PRIORIDAD\n");
+    printf("OPCION 5. Planificacion ROUND-ROBIN (o POR TURNOS)\n");
+    printf("OPCION 6. Planificacion COLAS MULTINIVEL\n");
+    printf("OPCION 7. Planificacion COLAS MULTINIVEL RETROALIMENTADAS\n");
     scanf("%i",&opP);
     fflush(stdin);
 }
 
 void mostrarProcesosNuevos(){
     struct Procesos *p = primNuevos;
-    printf("TIEMPO t = %i\n", t);
+    printf("-- TIEMPO (t): %i --\n", t);
     printf("COLA DE NUEVOS:\n");
     printf("------------------------------------------------\n");
     printf("%-10s %-10s %-10s %-10s %-10s\n", "NOMBRE", "TAM", "PRIORIDAD", "TA", "TI");
@@ -45,9 +50,10 @@ void mostrarProcesosNuevos(){
     };
 };
 
-void mostrarProcesosListos(char *procesoEnEjecucion){
+void mostrarProcesosListos(){
     struct Procesos *p = primListos;
-    
+    printf("------------------------------------------------\n");
+    printf("\n-- TIEMPO (t): %i --\n", t);
     printf("\nCOLA DE LISTOS:\n");
     printf("------------------------------------------------\n");
     printf("%-10s %-10s %-10s %-10s %-10s\n", "NOMBRE", "TAM", "PRIORIDAD", "TA", "TI");
@@ -59,14 +65,13 @@ void mostrarProcesosListos(char *procesoEnEjecucion){
         p->tam,
         p->prio,
         p->ta,
-        t_restante
+        p->ti
         );
         p = p->sig;
     };
-    printf("MEMORIA DISPONIBLE: %iK\n", MEMORIA);
-    printf("t = %i\n",t);
-    printf("CPU: %s\n",procesoEnEjecucion);
-    printf("TIEMPO RESTANTE: %i\n", t_restante);
+    printf("-- MEMORIA DISPONIBLE: %iK --\n", MEMORIA);
+    printf("-- CPU: %s --\n",procesoEnEjecucion);
+    printf("-- TIEMPO RESTANTE: %i --\n", t_restante);
 };
 
 void mostrarProcesosListYsusp(){
@@ -96,12 +101,12 @@ void mostrarProcesosTerminados(){
     printf("------------------------------------------------\n");
     while (p != NULL)
     {
-        printf("%-10s %-10d %-10d %-10d %-10d \n",
-        p->nombre,
-        p->tam,
-        p->prio,
-        p->ta,
-        p->ti
+        printf("%-10s %-10d %-10d %-10d %-10d\n",
+            p->nombre,
+            p->tam,
+            p->prio,
+            p->ta,
+            p->ti    
         );
         p = p->sig;
     };
@@ -167,37 +172,83 @@ void cargarNuevosDemo(){
     };
 }
 
+
+/*
+    CORREGIR LOS ERRORES QUE MARCA CLAUDE
+*/
 void iniciarSimulacion(int op){
-    while (cantEnTerminados < 3)
+    //creo los punteros para que asi no se creen dentro del ciclo
+    struct Procesos *p; //para recorrer la lista
+    struct Procesos *nuevo_proc_ej; //para hallar el nodo del proceso que se esta ejecutando
+    struct Procesos *proceso_ej; //nodo del proceso en ejecucion
+    int menor;
+    int quantum = 0;
+
+    while (cantEnTerminados <= 10)
     {
-        agregarACola(t); //relleno las listas de listos y listos/susp
-        t_restante = primListos->ti;
-        strcpy(procesoEnEjecucion,asignarCPU(op));
-        while (t_restante > 0)
-        {           
-            mostrarProcesosListos(procesoEnEjecucion);
-            getch();
-            mostrarParticiones();
-                
-            if (primListYsusp != NULL)
-            {
-                mostrarProcesosListYsusp();
-            };
+        agregarACola(&t); //relleno las listas de listos y listos/susp
         
-            if (primTerminados != NULL)
+        if (op == 1) //FCFS
+        {
+            t_restante = primListos->ti;
+            strcpy(procesoEnEjecucion,primListos->nombre);
+            FCFS(&t, &t_restante);
+        }
+        else if (op == 2) //SJF
+        {          
+            //busca el proceso con menor ti
+            p = primListos;
+            menor = p->ti;
+            while (p != NULL && t >= p->ta)
             {
-                mostrarProcesosTerminados();
+                if (menor > p->ti)
+                {
+                    menor = p->ti;
+                    nuevo_proc_ej = p;
+                }
+                p = p->sig;     
+            }
+            
+            t_restante = nuevo_proc_ej->ti;
+            strcpy(procesoEnEjecucion,nuevo_proc_ej->nombre);
+            FCFS(&t, &t_restante);
+        }
+        else if (op == 3)//SRTF
+        {
+            SRTF(&nuevo_proc_ej, &proceso_ej ,&p, procesoEnEjecucion, menor, &t, &t_restante, 0);
+        }
+        else if (op == 4) //POR PRIORIDAD
+        {       
+            SRTF(&nuevo_proc_ej, &proceso_ej ,&p, procesoEnEjecucion, menor, &t, &t_restante, 1);     
+        }
+        else if (op == 5) //ROUND-ROBIN
+        {
+            if (quantum == 0)
+            {
+                p = primListos;
+    
+                while (p != NULL)
+                {
+                    quantum = quantum + p->ti;
+                    p = p->sig;
+                };
+                quantum = quantum / 10;
+                printf("-- VALOR DEL CUANTUM: q = %i --\n", quantum);
             };
-            t = t + 1;
-            t_restante = t_restante - 1;
-            agregarACola(t);
+            
+            t_restante = primListos->ti;
+            strcpy(procesoEnEjecucion, primListos->nombre);
+            ROUND_ROBIN(quantum, &t, &t_restante, procesoEnEjecucion);  
         };
-        //despues del while t_restante es igual 0
+              
         eliminarDeCola(&primListos, procesoEnEjecucion, 1);
+        admitirSusp();
+        mostrarProcesosListos();
+        mostrarParticiones();
         cantEnTerminados = cantEnTerminados + 1;
         printf("Cantidad de procesos terminados: %i \n", cantEnTerminados);
+        mostrarProcesosTerminados();
+            
     };
-    
-
-       
+    printf("\n SIMULACION FINALIZADA EXITOSAMENTE! \n");    
 }

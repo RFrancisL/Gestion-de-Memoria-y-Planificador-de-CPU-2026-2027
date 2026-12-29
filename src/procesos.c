@@ -30,36 +30,121 @@ void eliminarDeCola(struct Procesos **prim, char *proc_a_eliminar, int isListos)
     {
         antProc->sig = auxProc->sig;
     };
-    free(auxProc);
 
-    if (isListos) //elimino la particion tambien
+    if (isListos) //elimino la particion tambien y agrego a terminados
     {
         struct Particiones *antPar = primPar;
         struct Particiones *auxPar = primPar->sig;
-        while (strcmp(auxPar->proceso, proc_a_eliminar) != 0)
+        struct Particiones *proxPar = auxPar->sig;
+        while (strcmp(auxPar->proceso, proc_a_eliminar) != 0 && proxPar != NULL)
         {
             antPar = auxPar;
             auxPar = auxPar->sig;
+            proxPar = proxPar->sig;
+            
+        };
+
+        if (auxPar == ultPar) //salio del while por la condicion de proxPar == NULL
+        {
+            if (strcmp(auxPar->proceso, proc_a_eliminar) == 0)//encontro el proceso que debe eliminar?
+            {
+                MEMORIA = MEMORIA + auxPar->tam;
+                strcpy(auxPar->estado, "LIBRE");
+                strcpy(auxPar->proceso, "-");
+                if (strcmp(antPar->estado, "LIBRE") == 0)//si la particion actual y la anterior estan libres las uno
+                {
+                    antPar->tam = antPar->tam + ultPar->tam;
+                    antPar->sig = NULL;
+                    ultPar = antPar;   
+                };  
+                struct Procesos *nuevoT = malloc(sizeof(struct Procesos));
+                nuevoT->id = auxProc->id;
+                strcpy(nuevoT->nombre, auxProc->nombre);
+                nuevoT->prio = auxProc->prio;
+                nuevoT->ta = auxProc->ta;
+                nuevoT->ti = auxProc->ti;
+                nuevoT->tam = auxProc->tam;
+                nuevoT->sig = NULL;
+
+                if (primTerminados == NULL)
+                {
+                    primTerminados = nuevoT;
+                }
+                else
+                {
+                    ultTerminados->sig = nuevoT;
+                }
+                ultTerminados = nuevoT;      
+                free(auxProc);
+
+            }
+           
         }
-        MEMORIA = MEMORIA + auxPar->tam;
+        else //encontro el proceso antes de llegar al ultimo
+        {
+            MEMORIA = MEMORIA + auxPar->tam;
+            strcpy(auxPar->estado, "LIBRE");
+            strcpy(auxPar->proceso, "-");
+            if (strcmp(proxPar->estado, "LIBRE") == 0)//si la particion actual y la siguiente estan libres las uno
+            {
+                if (proxPar == ultPar) //si el que le sigue a la particion actual es el ultimo
+                {
+                    auxPar->tam = auxPar->tam + ultPar->tam;
+                    auxPar->sig = NULL;
+                    ultPar = auxPar;
+                }
+                else
+                {
+                    auxPar->tam = auxPar->tam + proxPar->tam;
+                    auxPar->sig = proxPar->sig;
+                };
+                
+            };
+
+            if (strcmp(antPar->estado, "LIBRE") == 0)//si la particion actual y la anterior estan libres las uno
+            {
+                antPar->tam = antPar->tam + ultPar->tam;
+                antPar->sig = NULL;
+                ultPar = antPar;   
+            }; 
+            struct Procesos *nuevoT = malloc(sizeof(struct Procesos));
+            nuevoT->id = auxProc->id;
+            strcpy(nuevoT->nombre, auxProc->nombre);
+            nuevoT->prio = auxProc->prio;
+            nuevoT->ta = auxProc->ta;
+            nuevoT->ti = auxProc->ti;
+            nuevoT->tam = auxProc->tam;
+            nuevoT->sig = NULL;
+
+            if (primTerminados == NULL)
+            {
+                primTerminados = nuevoT;
+            }
+            else
+            {
+                ultTerminados->sig = nuevoT;
+            }
+            ultTerminados = nuevoT;      
+            free(auxProc);
+            
+        };
     
-        strcpy(auxPar->estado, "LIBRE");
-        strcpy(auxPar->proceso, "-");
-    }
+    };
+
     
 }
 
-void agregarACola(int t_actual)
+void agregarACola(int *t_actual)
 {
     struct Procesos *p = primNuevos;  
     struct Procesos *nuevo;
     //Cuando la cola de nuevos se vacía, p->ta lee una dirección inexistente y el programa se cae
-    if (primListos == NULL)
+    if (primListos == NULL && p != NULL && p->ta > *t_actual)
     {
-        t_actual = p->ta;
+        *t_actual = p->ta;
     }
     
-    while (p != NULL && p->ta <= t_actual)
+    while (p != NULL && p->ta <= *t_actual)
     {
         nuevo = malloc(sizeof(struct Procesos));
         nuevo->id = p->id;
@@ -72,17 +157,33 @@ void agregarACola(int t_actual)
 
         if (p->tam <= MEMORIA)
         {
-            if (primListos == NULL)
+            if (asignarParticion(p, opM))           
             {
-                primListos = nuevo;
+                if (primListos == NULL)
+                {
+                    primListos = nuevo;
+                }
+                else
+                {
+                    ultListos->sig = nuevo;
+                };
+                ultListos = nuevo;
+                MEMORIA = MEMORIA - p->tam;
             }
             else
             {
-                ultListos->sig = nuevo;
+                printf("Hay memoria suficiente pero el proceso %s no encuentra un hueco que quepa. SE PRODUJO FRAGMENTACION EXTERNA\n", p->nombre);
+                if (primListYsusp == NULL)
+                {
+                    primListYsusp = nuevo;
+                }
+                else
+                {
+                    ultListYsusp->sig = nuevo;
+                };
+                ultListYsusp = nuevo;
             };
-            ultListos = nuevo;
-            asignarParticion(p, opM);
-            MEMORIA = MEMORIA - p->tam;
+            
         }
         else
         {
@@ -102,5 +203,56 @@ void agregarACola(int t_actual)
 
         p = primNuevos;
     }
+    
+}
+
+void admitirSusp()
+{
+    struct Procesos *p = primListYsusp;  
+    struct Procesos *nuevo;
+    
+    while (p != NULL && p->tam <= MEMORIA)
+    {
+        if (asignarParticion(p, opM))
+        {
+            nuevo = malloc(sizeof(struct Procesos));
+            nuevo->id = p->id;
+            sprintf(nuevo->nombre, p->nombre);
+            nuevo->prio = p->prio;
+            nuevo->ta = p->ta;
+            nuevo->ti = p->ti;
+            nuevo->tam = p->tam;
+            nuevo->sig = NULL;
+
+            if (primListos == NULL)
+            {
+                primListos = nuevo;
+            }
+            else
+            {
+                ultListos->sig = nuevo;
+            };
+            ultListos = nuevo;
+            MEMORIA = MEMORIA - p->tam;
+            //eliminar de la cola de nuevos
+            eliminarDeCola(&primListYsusp, nuevo->nombre, 0);
+            p = primListYsusp;
+        }
+        else
+        {
+            printf("Hay memoria suficiente pero el proceso %s no encuentra un hueco que quepa. SE PRODUJO FRAGMENTACION EXTERNA\n", p->nombre);
+            if (p == ultListYsusp)
+            {
+                break;
+            }
+            else
+            {
+                p = p->sig;
+                continue;
+            };
+            
+        };
+        
+    };
     
 }

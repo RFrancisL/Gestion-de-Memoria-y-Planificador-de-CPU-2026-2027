@@ -6,7 +6,7 @@ extern int opM, opP;
 void menu();
 void iniciarSimulacion(int op);
 void mostrarProcesosNuevos();
-void mostrarProcesosListos(char *procesoEnEjecucion);
+void mostrarProcesosListos();
 void mostrarProcesosListYsusp();
 void mostrarProcesosTerminados();
 void mostrarParticiones();

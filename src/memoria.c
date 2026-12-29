@@ -25,15 +25,7 @@ struct Particiones *First_Fit(int tamProc){ //devuelve NULL o una particion
     };
     firstFit = p;
 
-    if (firstFit == NULL)
-    {
-        printf("SE PRODUJO FRAGMENTACION EXTERNA");
-        return NULL;
-    }
-    else
-    {
-        return firstFit;
-    };    
+    return firstFit;
 }
 
 struct Particiones *Worst_Fit(int tamProc){ //devuelve NULL o una particion
@@ -54,15 +46,7 @@ struct Particiones *Worst_Fit(int tamProc){ //devuelve NULL o una particion
         p = p->sig;
     };  
 
-    if (worstFit == NULL)
-    {
-        printf("SE PRODUJO FRAGMENTACION EXTERNA");
-        return NULL;
-    }
-    else
-    {
-        return worstFit;
-    };    
+    return worstFit;   
 }
 
 struct Particiones *Best_Fit(int tamProc){ //devuelve NULL o una particion
@@ -82,19 +66,11 @@ struct Particiones *Best_Fit(int tamProc){ //devuelve NULL o una particion
         p = p->sig;
     };
 
-    if (bestFit == NULL)
-    {
-        printf("SE PRODUJO FRAGMENTACION EXTERNA");
-        return NULL;
-    }
-    else
-    {
-        return bestFit;
-    };   
+    return bestFit;
     
 }
 
-void asignarParticion(struct Procesos *proc, int op){
+int asignarParticion(struct Procesos *proc, int op){
     struct Particiones *p;
     int diferencia;
     //EN QUE PARTICION LO UBICO?
@@ -142,10 +118,12 @@ void asignarParticion(struct Procesos *proc, int op){
             };
             pos_particion++;
         };
+        return 1;
+    }
+    else
+    {
+        return 0;
     };
-    // else
-    // {
-    //     agregarACola(proc, &primListYsusp, &ultListYsusp);
-    // };
+    
     
 };

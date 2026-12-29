@@ -26,7 +26,7 @@ extern struct Procesos *primListos, *ultListos;
 extern struct Procesos *primListYsusp, *ultListYsusp;
 extern struct Procesos *primTerminados, *ultTerminados;
 
-void agregarACola(int t_actual);
+void agregarACola(int *t_actual);
 void eliminarDeCola(struct Procesos **prim, char *proc_a_eliminar, int isListos);
-
+void admitirSusp();
 #endif
