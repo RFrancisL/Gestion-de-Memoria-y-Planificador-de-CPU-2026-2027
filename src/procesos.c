@@ -11,18 +11,22 @@ struct Procesos *primListos = NULL, *ultListos = NULL;
 struct Procesos *primListYsusp = NULL, *ultListYsusp = NULL;
 struct Procesos *primTerminados = NULL, *ultTerminados = NULL;
 
-void eliminarDeCola(struct Procesos **prim, char *proc_a_eliminar, int isListos)
+void eliminarDeCola(struct Procesos **prim, char *proc_a_eliminar, int *cantEnTerminados ,int isListos)
 {
     struct Procesos *auxProc = *prim;
     struct Procesos *antProc = *prim;
 
-    while (strcmp(auxProc->nombre, proc_a_eliminar) != 0)
+    while (strcmp(auxProc->nombre, proc_a_eliminar) != 0 && auxProc != NULL)
     {
         antProc = auxProc;
         auxProc = auxProc->sig;
     };
    
-    if (auxProc == *prim)
+    if (auxProc == NULL) //el proceso no existe
+    {
+        return;
+    }  
+    else if (auxProc == *prim)
     {
         *prim = auxProc->sig;
     }
@@ -75,6 +79,7 @@ void eliminarDeCola(struct Procesos **prim, char *proc_a_eliminar, int isListos)
                     ultTerminados->sig = nuevoT;
                 }
                 ultTerminados = nuevoT;      
+                *cantEnTerminados = *cantEnTerminados + 1;
                 free(auxProc);
 
             }
@@ -124,7 +129,9 @@ void eliminarDeCola(struct Procesos **prim, char *proc_a_eliminar, int isListos)
             {
                 ultTerminados->sig = nuevoT;
             }
-            ultTerminados = nuevoT;      
+            ultTerminados = nuevoT;  
+            *cantEnTerminados = *cantEnTerminados + 1;
+
             free(auxProc);
             
         };
@@ -235,7 +242,7 @@ void admitirSusp()
             ultListos = nuevo;
             MEMORIA = MEMORIA - p->tam;
             //eliminar de la cola de nuevos
-            eliminarDeCola(&primListYsusp, nuevo->nombre, 0);
+            eliminarDeCola(&primListYsusp, nuevo->nombre, &cantEnTerminados, 0);
             p = primListYsusp;
         }
         else

@@ -184,7 +184,7 @@ void iniciarSimulacion(int op){
     int menor;
     int quantum = 0;
 
-    while (cantEnTerminados <= 10)
+    while (cantEnTerminados < 10)
     {
         agregarACola(&t); //relleno las listas de listos y listos/susp
         
@@ -225,7 +225,7 @@ void iniciarSimulacion(int op){
         {
             if (quantum == 0)
             {
-                p = primListos;
+                p = primNuevos;
     
                 while (p != NULL)
                 {
@@ -241,12 +241,11 @@ void iniciarSimulacion(int op){
             ROUND_ROBIN(quantum, &t, &t_restante, procesoEnEjecucion);  
         };
               
-        eliminarDeCola(&primListos, procesoEnEjecucion, 1);
+        eliminarDeCola(&primListos, procesoEnEjecucion, &cantEnTerminados, 1);
         admitirSusp();
         mostrarProcesosListos();
         mostrarParticiones();
-        cantEnTerminados = cantEnTerminados + 1;
-        printf("Cantidad de procesos terminados: %i \n", cantEnTerminados);
+        printf("\nCantidad de procesos terminados: %i \n", cantEnTerminados);
         mostrarProcesosTerminados();
             
     };

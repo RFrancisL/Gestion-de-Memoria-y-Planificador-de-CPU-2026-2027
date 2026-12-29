@@ -34,6 +34,7 @@ void SRTF(struct Procesos **nuevo_proc_ej,
     int planificacion)
 {
     *proceso_ej = primListos;
+    *nuevo_proc_ej = primListos;
     strcpy(procesoEnEjecucion, (*proceso_ej)->nombre);
     if (planificacion == 0)
     {
@@ -141,9 +142,9 @@ void ROUND_ROBIN(int quantum, int *t_actual, int *t_restante, char *procesoEnEje
         }
         else
         {
-            *t_actual = *t_actual + 1;
             *t_restante = *t_restante - 1;
         };
+        *t_actual = *t_actual + 1;
         
     }   
     
