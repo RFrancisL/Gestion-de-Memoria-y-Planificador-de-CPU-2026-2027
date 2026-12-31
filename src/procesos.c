@@ -81,6 +81,7 @@ void agregarACola(int *t_actual) //agrega a las colas de listos y/o listos y sus
             primNuevos = NULL;
             ultNuevos = NULL;
             free(p);
+            p = NULL;
         }
         else
         {
@@ -131,7 +132,7 @@ void unirParticiones(struct Particiones **antPar, struct Particiones **auxPar, s
         {
             (*auxPar)->sig = (*proxPar)->sig;
         };
-                
+        free(*proxPar);
     };
 
     if (strcmp((*antPar)->estado, "LIBRE") == 0)//si la particion actual y la anterior estan libres las uno
@@ -146,9 +147,9 @@ void unirParticiones(struct Particiones **antPar, struct Particiones **auxPar, s
         {
             (*antPar)->sig = (*auxPar)->sig;
         };        
+        free(*auxPar);
     };
 
-    free(*auxPar);
 
 }
 

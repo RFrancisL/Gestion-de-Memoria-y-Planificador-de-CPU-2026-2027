@@ -58,7 +58,6 @@ void SRTF(struct Procesos **nuevo_proc_ej,
                     //guardo el proceso
                     *nuevo_proc_ej = *p;
                 };
-                
             }
             else
             {
@@ -116,6 +115,8 @@ void ROUND_ROBIN(int quantum, int *t_actual, int *t_restante, char *procesoEnEje
             mostrarProcesosListYsusp();
         };
         
+        *t_restante = *t_restante - 1;
+        *t_actual = *t_actual + 1;
         q = q - 1;
         admitirSusp();
         agregarACola(&(*t_actual));
@@ -124,7 +125,7 @@ void ROUND_ROBIN(int quantum, int *t_actual, int *t_restante, char *procesoEnEje
         {
             printf("QUANTUM TERMINADO");
             p->ti = *t_restante; //actualizo el nuevo ti del proceso
-            if (primListos != ultListos) //hay un solo proceso en la cola de listos
+            if (primListos != ultListos) //hay varios procesos en la cola de listos
             {
                 if (p == ultListos)
                 {
@@ -140,11 +141,6 @@ void ROUND_ROBIN(int quantum, int *t_actual, int *t_restante, char *procesoEnEje
             }
             *t_restante = p->ti;
             q = quantum;            
-        }
-        else
-        {
-            *t_restante = *t_restante - 1;
-            *t_actual = *t_actual + 1;
         };
         
     }   

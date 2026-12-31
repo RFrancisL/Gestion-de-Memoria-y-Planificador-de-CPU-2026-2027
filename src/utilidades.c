@@ -228,6 +228,7 @@ void iniciarSimulacion(int op){
             {
                 if (quantum == -1)
                 {
+                    quantum = 0;
                     p = primNuevos;
         
                     while (p != NULL)
@@ -235,6 +236,14 @@ void iniciarSimulacion(int op){
                         quantum = quantum + p->ti;
                         p = p->sig;
                     };
+
+                    p = primListos; //esto es porque en agregarColas se eliminan procesos de nuevos
+                    while (p != NULL)
+                    {
+                        quantum = quantum + p->ti;
+                        p = p->sig;
+                    };
+
                     quantum = quantum / 10;
                     printf("-- VALOR DEL CUANTUM: q = %i --\n", quantum);
                 };
