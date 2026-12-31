@@ -29,7 +29,7 @@ extern struct Procesos *primTerminados, *ultTerminados;
 void agregarACola(int *t_actual);
 void agregarATerminados(struct Procesos **auxProc);
 void unirParticiones(struct Particiones **antPar, struct Particiones **auxPar, struct Particiones **proxPar);
-void eliminarParticion(struct Procesos **auxProc, struct Procesos **antProc, char *proc_a_eliminar);
-void eliminarDeCola(struct Procesos **prim, char *proc_a_eliminar, int *cantEnTerminados, int isListos);
+void eliminarParticion(char *proc_a_eliminar);
+void eliminarDeCola(struct Procesos **prim, struct Procesos **ult, char *proc_a_eliminar, int *cantEnTerminados, int isListos);
 void admitirSusp();
 #endif

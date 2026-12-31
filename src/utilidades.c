@@ -137,7 +137,7 @@ void cargarNuevosDemo(){
     srand(time(NULL));
 
     nuevo->id = 0;
-    sprintf(nuevo->nombre, "P0");
+    strcpy(nuevo->nombre, "P0");
     nuevo->tam = rand() % (450 - 10 + 1) + 10;
     nuevo->prio = rand() % (10 - 1 + 1) + 1;
     nuevo->ta = rand() % (3 - 0 + 1) + 0;
@@ -182,71 +182,80 @@ void iniciarSimulacion(int op){
     struct Procesos *nuevo_proc_ej; //para hallar el nodo del proceso que se esta ejecutando
     struct Procesos *proceso_ej; //nodo del proceso en ejecucion
     int menor;
-    int quantum = 0;
+    int quantum = -1;
 
     while (cantEnTerminados < 10)
     {
         agregarACola(&t); //relleno las listas de listos y listos/susp
         
-        if (op == 1) //FCFS
+        if (primListos != NULL)
         {
-            t_restante = primListos->ti;
-            strcpy(procesoEnEjecucion,primListos->nombre);
-            FCFS(&t, &t_restante);
-        }
-        else if (op == 2) //SJF
-        {          
-            //busca el proceso con menor ti
-            p = primListos;
-            menor = p->ti;
-            while (p != NULL && t >= p->ta)
+            if (op == 1) //FCFS
             {
-                if (menor > p->ti)
-                {
-                    menor = p->ti;
-                    nuevo_proc_ej = p;
-                }
-                p = p->sig;     
+                t_restante = primListos->ti;
+                strcpy(procesoEnEjecucion,primListos->nombre);
+                FCFS(&t, &t_restante);
             }
-            
-            t_restante = nuevo_proc_ej->ti;
-            strcpy(procesoEnEjecucion,nuevo_proc_ej->nombre);
-            FCFS(&t, &t_restante);
-        }
-        else if (op == 3)//SRTF
-        {
-            SRTF(&nuevo_proc_ej, &proceso_ej ,&p, procesoEnEjecucion, menor, &t, &t_restante, 0);
-        }
-        else if (op == 4) //POR PRIORIDAD
-        {       
-            SRTF(&nuevo_proc_ej, &proceso_ej ,&p, procesoEnEjecucion, menor, &t, &t_restante, 1);     
-        }
-        else if (op == 5) //ROUND-ROBIN
-        {
-            if (quantum == 0)
-            {
-                p = primNuevos;
-    
-                while (p != NULL)
+            else if (op == 2) //SJF
+            {          
+                //busca el proceso con menor ti
+                p = primListos;
+                nuevo_proc_ej = primListos;
+                menor = p->ti;
+                while (p != NULL && t >= p->ta)
                 {
-                    quantum = quantum + p->ti;
-                    p = p->sig;
+                    if (menor > p->ti)
+                    {
+                        menor = p->ti;
+                        nuevo_proc_ej = p;
+                    }
+                    p = p->sig;     
+                }
+                
+                t_restante = nuevo_proc_ej->ti;
+                strcpy(procesoEnEjecucion, nuevo_proc_ej->nombre);
+                FCFS(&t, &t_restante);
+            }
+            else if (op == 3)//SRTF
+            {
+                SRTF(&nuevo_proc_ej, &proceso_ej ,&p, procesoEnEjecucion, menor, &t, &t_restante, 0);
+            }
+            else if (op == 4) //POR PRIORIDAD
+            {       
+                SRTF(&nuevo_proc_ej, &proceso_ej ,&p, procesoEnEjecucion, menor, &t, &t_restante, 1);     
+            }
+            else if (op == 5) //ROUND-ROBIN
+            {
+                if (quantum == -1)
+                {
+                    p = primNuevos;
+        
+                    while (p != NULL)
+                    {
+                        quantum = quantum + p->ti;
+                        p = p->sig;
+                    };
+                    quantum = quantum / 10;
+                    printf("-- VALOR DEL CUANTUM: q = %i --\n", quantum);
                 };
-                quantum = quantum / 10;
-                printf("-- VALOR DEL CUANTUM: q = %i --\n", quantum);
+                
+                t_restante = primListos->ti;
+                strcpy(procesoEnEjecucion, primListos->nombre);
+                ROUND_ROBIN(quantum, &t, &t_restante, procesoEnEjecucion);  
             };
-            
-            t_restante = primListos->ti;
-            strcpy(procesoEnEjecucion, primListos->nombre);
-            ROUND_ROBIN(quantum, &t, &t_restante, procesoEnEjecucion);  
+                  
+            eliminarDeCola(&primListos, &ultListos, procesoEnEjecucion, &cantEnTerminados, 1);
+            admitirSusp();
+            mostrarProcesosListos();
+            mostrarParticiones();
+            printf("\nCantidad de procesos terminados: %i \n", cantEnTerminados);
+            mostrarProcesosTerminados();
+        }
+        else
+        {
+            admitirSusp();
+            t = t + 1;
         };
-              
-        eliminarDeCola(&primListos, procesoEnEjecucion, &cantEnTerminados, 1);
-        admitirSusp();
-        mostrarProcesosListos();
-        mostrarParticiones();
-        printf("\nCantidad de procesos terminados: %i \n", cantEnTerminados);
-        mostrarProcesosTerminados();
             
     };
     printf("\n SIMULACION FINALIZADA EXITOSAMENTE! \n");    

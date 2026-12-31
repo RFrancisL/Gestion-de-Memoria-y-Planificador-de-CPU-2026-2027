@@ -118,11 +118,11 @@ int asignarParticion(struct Procesos *proc, int op){
             };
             pos_particion++;
         };
-        return 1;
+        return 1; //encontro una particion disponible
     }
     else
     {
-        return 0;
+        return 0; //no encontro ninguna particion disponible
     };
     
     

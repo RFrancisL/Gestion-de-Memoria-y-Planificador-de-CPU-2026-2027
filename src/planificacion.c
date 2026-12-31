@@ -78,6 +78,7 @@ void SRTF(struct Procesos **nuevo_proc_ej,
             (*proceso_ej)->ti = *t_restante; //actualizo el ti del proceso que fue sacado de cpu
             strcpy(procesoEnEjecucion, (*nuevo_proc_ej)->nombre);
             *t_restante = (*nuevo_proc_ej)->ti;
+            *proceso_ej = *nuevo_proc_ej;
         };     
                  
         mostrarProcesosListos();
@@ -143,15 +144,12 @@ void ROUND_ROBIN(int quantum, int *t_actual, int *t_restante, char *procesoEnEje
         else
         {
             *t_restante = *t_restante - 1;
+            *t_actual = *t_actual + 1;
         };
-        *t_actual = *t_actual + 1;
         
     }   
     
     
-}
-void PRIORIDAD(){
-    struct Procesos *p = primListos;
 }
 void MULTINIVEL(){
     struct Procesos *p = primListos;
